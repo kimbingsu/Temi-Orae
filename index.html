@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>테미오래 로컬 아카이브 - 숨겨진 이야기를 발견하다</title>
+    <style>
+        /* ===== 기본 설정 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ===== 스크롤 부드럽게 ===== */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ===== 섹션 공통 스타일 ===== */
+        section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 50px;
+            color: #2d3748;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* ===== 히어로 섹션 ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 1%);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            opacity: 0.95;
+        }
+
+        .hero-description {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .hero-emojis {
+            font-size: 3em;
+            margin: 30px 0;
+            letter-spacing: 20px;
+        }
+
+        /* ===== 버튼 스타일 ===== */
+        .cta-button {
+            display: inline-block;
+            padding: 18px 45px;
+            margin: 10px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .cta-button.secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .cta-button.secondary:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* ===== 문제 제시 섹션 ===== */
+        .problem {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .problem-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .problem-card .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .problem-card h3 {
+            color: #2d3748;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .problem-card p {
+            color: #4a5568;
+            line-height: 1.8;
+        }
+
+        /* ===== 솔루션 섹션 ===== */
+        .solution {
+            background: white;
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.4s ease;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.4);
+        }
+
+        .solution-card .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .solution-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .solution-card p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        /* ===== 서비스 섹션 ===== */
+        .services {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .service-card .emoji {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+        }
+
+        .service-card h3 {
+            color: #2d3748;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+        }
+
+        .service-card p {
+            color: #4a5568;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .detail-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .detail-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* ===== 모달 스타일 ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 700px;
+            position: relative;
+            animation: slideDown 0.4s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 20px;
+            font-size: 35px;
+            cursor: pointer;
+            color: #718096;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #2d3748;
+        }
+
+        .modal h3 {
+            color: #2d3748;
+            font-size: 2em;
+            margin-bottom: 25px;
+        }
+
+        .modal .emoji {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .modal-section {
+            margin: 25px 0;
+        }
+
+        .modal-section h4 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .modal-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .modal-section li {
+            padding: 10px 0;
+            color: #4a5568;
+            font-size: 1.1em;
+        }
+
+        .modal-section li::before {
+            content: '✓ ';
+            color: #48bb78;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* ===== 작동 방식 섹션 ===== */
+        .how-it-works {
+            background: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+            position: relative;
+        }
+
+        .step {
+            text-align: center;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .step:hover {
+            transform: scale(1.05);
+            background: #edf2f7;
+        }
+
+        .step .number {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .step h3 {
+            color: #2d3748;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .step p {
+            color: #4a5568;
+            line-height: 1.8;
+        }
+
+        .arrow {
+            font-size: 3em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        /* ===== 특장점 섹션 ===== */
+        .features {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .features .section-title {
+            color: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 35px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .feature-card:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-10px);
+        }
+
+        .feature-card .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        /* ===== 가격 섹션 ===== */
+        .pricing {
+            background: white;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .pricing-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 45px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.4s ease;
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.4);
+        }
+
+        .pricing-card.featured {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transform: scale(1.05);
+        }
+
+        .pricing-card .emoji {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+        }
+
+        .pricing-card h3 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .pricing-card li {
+            padding: 12px 0;
+            font-size: 1.1em;
+        }
+
+        .pricing-card li::before {
+            content: '✓ ';
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        /* ===== FAQ 섹션 ===== */
+        .faq {
+            background: #f7fafc;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 50px auto 0;
+        }
+
+        .faq-item {
+            background: white;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .faq-question {
+            padding: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 1.2em;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #f7fafc;
+        }
+
+        .faq-question::before {
+            content: '❓ ';
+            margin-right: 15px;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            padding: 0 25px;
+            color: #4a5568;
+            line-height: 1.8;
+        }
+
+        .faq-answer.active {
+            max-height: 500px;
+            padding: 0 25px 25px;
+        }
+
+        .faq-toggle {
+            font-size: 1.5em;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-toggle.active {
+            transform: rotate(180deg);
+        }
+
+        /* ===== 최종 CTA 섹션 ===== */
+        .final-cta {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .final-cta h2 {
+            font-size: 3em;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .final-cta p {
+            font-size: 1.5em;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+
+        .final-cta .emoji {
+            font-size: 4em;
+            margin: 30px 0;
+        }
+
+        /* ===== 푸터 ===== */
+        footer {
+            background: #2d3748;
+            color: white;
+            padding: 50px 20px 30px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .footer-slogan {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .footer-contact {
+            margin: 30px 0;
+        }
+
+        .footer-contact a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        .footer-contact a:hover {
+            color: #f093fb;
+        }
+
+        .copyright {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            opacity: 0.7;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* ===== 애니메이션 ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* ===== 반응형 디자인 ===== */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5em;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2em;
+            }
+
+            .section-title {
+                font-size: 2em;
+            }
+
+            .problem-grid,
+            .solution-grid,
+            .services-grid,
+            .features-grid,
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-button {
+                display: block;
+                margin: 15px auto;
+            }
+
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            section {
+                padding: 60px 15px;
+            }
+
+            .modal-content {
+                margin: 10% 5%;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .solution-grid,
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 히어로 섹션 ===== -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-emojis">📚 🏛️ 📸 🎬 ✨</div>
+            <h1>테미오래, 로컬 아카이브</h1>
+            <p class="hero-subtitle">테미오래의 숨겨진 이야기를 찾아</p>
+            <p class="hero-subtitle">나만의 아카이브로 완성하는 클래스</p>
+            <p class="hero-description">지역의 역사와 공간에 숨겨진 이야기를 트렌디한 숏폼 콘텐츠로 기록하며<br>청년들의 문화적 갈증을 해소하고 지역의 매력을 높입니다</p>
+            <a href="#services" class="cta-button">서비스 소개 보기</a>
+            <a href="https://forms.gle/YOUR_FORM_LINK" target="_blank" class="cta-button secondary">무료 상담 신청</a>
+        </div>
+    </section>
+
+    <!-- ===== 문제 제시 섹션 ===== -->
+    <section class="problem" id="problem">
+        <h2 class="section-title">왜 테미오래 로컬 아카이브가 필요한가요? 🤔</h2>
+        <div class="problem-grid">
+            <div class="problem-card">
+                <div class="emoji">😴</div>
+                <h3>콘텐츠 부족</h3>
+                <p>테미오래는 풍부한 역사와 문화를 가지고 있지만, 청년층이 즐길 만한 트렌디한 콘텐츠가 부족합니다. 지역의 매력을 제대로 알리지 못하고 있어요.</p>
+            </div>
+            <div class="problem-card">
+                <div class="emoji">🚶‍♂️</div>
+                <h3>청년 유출</h3>
+                <p>20-30대 청년들은 문화 활동과 즐길 거리가 부족해 지역을 떠나거나 방문하지 않습니다. 지역의 비활성화가 가속화되고 있습니다.</p>
+            </div>
+            <div class="problem-card">
+                <div class="emoji">📉</div>
+                <h3>역사 공간 방치</h3>
+                <p>소중한 역사적 공간과 이야기들이 제대로 기록되지 않고 사라져가고 있습니다. 다음 세대에게 전달될 기회를 잃어가고 있어요.</p>
+            </div>
+            <div class="problem-card">
+                <div class="emoji">💔</div>
+                <h3>지역 정체성 약화</h3>
+                <p>청년들이 지역의 역사와 문화를 체험하고 공감할 기회가 없어 지역 정체성이 약해지고, 애착심도 형성되지 않고 있습니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 솔루션 섹션 ===== -->
+    <section class="solution" id="solution">
+        <h2 class="section-title">테미오래 로컬 아카이브의 해결책 💡</h2>
+        <div class="solution-grid">
+            <div class="solution-card">
+                <div class="emoji">🎬</div>
+                <h3>숏폼 콘텐츠 제작</h3>
+                <p>테미오래의 숨겨진 이야기를 청년들이 선호하는 숏폼 형식으로 제작합니다. 인스타그램, 틱톡 등 SNS에 최적화된 콘텐츠로 지역의 매력을 재발견하게 합니다.</p>
+            </div>
+            <div class="solution-card">
+                <div class="emoji">🗺️</div>
+                <h3>체험형 클래스</h3>
+                <p>단순한 관람이 아닌, 직접 발로 뛰며 역사적 장소를 탐방하고 이야기를 발굴하는 체험형 클래스를 운영합니다. 청년들이 지역과 깊이 연결되는 경험을 제공합니다.</p>
+            </div>
+            <div class="solution-card">
+                <div class="emoji">📚</div>
+                <h3>나만의 아카이브</h3>
+                <p>참여자들이 직접 만든 콘텐츠로 자신만의 로컬 아카이브를 완성합니다. 지역의 이야기를 기록하고 공유하며 지역 문화 보존에 기여하는 의미 있는 활동이 됩니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 서비스 소개 섹션 ===== -->
+    <section class="services" id="services">
+        <h2 class="section-title">제공 서비스 🎯</h2>
+        <div class="services-grid">
+            <div class="service-card" onclick="openModal('modal1')">
+                <div class="emoji">🎓</div>
+                <h3>로컬 아카이브 기본 클래스</h3>
+                <p>테미오래의 역사와 문화를 배우고, 기본적인 아카이빙 방법을 익히는 입문 클래스입니다.</p>
+                <button class="detail-button">자세히 보기</button>
+            </div>
+            <div class="service-card" onclick="openModal('modal2')">
+                <div class="emoji">📸</div>
+                <h3>숏폼 콘텐츠 제작 워크샵</h3>
+                <p>스마트폰으로 트렌디한 숏폼 영상을 제작하는 실전 워크샵입니다.</p>
+                <button class="detail-button">자세히 보기</button>
+            </div>
+            <div class="service-card" onclick="openModal('modal3')">
+                <div class="emoji">🗺️</div>
+                <h3>로컬 탐방 투어</h3>
+                <p>전문 가이드와 함께하는 테미오래 역사 공간 탐방 프로그램입니다.</p>
+                <button class="detail-button">자세히 보기</button>
+            </div>
+            <div class="service-card" onclick="openModal('modal4')">
+                <div class="emoji">🎨</div>
+                <h3>스토리텔링 & 편집</h3>
+                <p>발굴한 이야기를 매력적으로 전달하는 스토리텔링과 편집 기법을 배웁니다.</p>
+                <button class="detail-button">자세히 보기</button>
